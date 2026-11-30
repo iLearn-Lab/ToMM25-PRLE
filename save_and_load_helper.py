@@ -30,10 +30,12 @@ def load(logger, model, config):
         for k, v in state_dict.items():
             name = k[7:]  # remove module.
             new_state_dict[name] = v
-        model.load_state_dict(new_state_dict)
-    else:
-        model.load_state_dict(
-            torch.load(os.path.join(config['data']['save_checkpoint'], "model_best.pth.tar"))["state_dict"])
+        state_dict = new_state_dict
+    if '_fc.weight' in state_dict and hasattr(model, '_fc'):
+       if state_dict['_fc.weight'].shape[0] != model._fc.out_features:
+           logger.info(f"Adjusting model._fc out_features from {model._fc.out_features} to {state_dict['_fc.weight'].shape[0]} to match checkpoint")
+           model._fc = torch.nn.Linear(model._fc.in_features, state_dict['_fc.weight'].shape[0]).to(model._fc.weight.device)
+    model.load_state_dict(state_dict)
     #
     # from collections import OrderedDict
     # new_state_dict = OrderedDict()
