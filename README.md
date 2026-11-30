@@ -136,6 +136,8 @@ Download the pretrained checkpoint, update its path in `./config/yaml/efficient.
 ```bash
 python train_effcientnet.py
 ```
+> **Note on the released checkpoint (`model_best.pth.tar`):**
+> The released EfficientNet-B4 checkpoint was trained with the default `num_classes=1000` classifier head from `efficientnet_pytorch` using binary labels `{0, 1}` with `CrossEntropyLoss` (where logits `0` and `1` correspond to the two classes). `save_and_load_helper.py` automatically adjusts `model._fc` to match the checkpoint's output dimension when loading. If you load the checkpoint independently, please initialize EfficientNet-B4 with `num_classes=1000` and use `preds[:, 1]` (or `outputs[:, :2]`) for binary prediction.
 
 ---
 
